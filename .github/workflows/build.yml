@@ -18,14 +18,15 @@ jobs:
   prosdk-material3:
     name: proSdk toolchain + Material 3 APKs
     runs-on: ubuntu-latest
-    env:
-      TOOLS_DIR: ${{ runner.temp }}/prosdk-tools
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Set tool directory
+        run: echo "TOOLS_DIR=$RUNNER_TEMP/prosdk-tools" >> "$GITHUB_ENV"
 
       - name: Install native build dependencies
         run: |
