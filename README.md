@@ -26,9 +26,16 @@ rebuilt from source with a C compiler.
 sh install.sh
 ```
 
-This installs the six tools into `$HOME/android-sdk/tools/latest`, copies the
-default `keystore.jks` next to it, and puts a `gradle` launcher in the current
-directory.
+This installs the six tools and a `gradle` launcher into
+`$HOME/android-sdk/tools/latest`, and copies the default `keystore.jks` next to
+it. Add the tools directory to your `PATH` so the `gradle` launcher is available:
+
+```sh
+export PATH="$HOME/android-sdk/tools/latest:$PATH"
+```
+
+When the current directory does not already contain a `gradle/` directory, the
+script also creates a `./gradle` launcher for convenience.
 
 You can choose a custom destination:
 
