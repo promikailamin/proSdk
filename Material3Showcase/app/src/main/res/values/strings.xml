@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Material 3 Showcase</string>
+    <string name="headline">Material You, everywhere</string>
+    <string name="body">A complete Material 3 showcase rendered with the latest stable Material Components for Android.</string>
+    <string name="card_title">Elevated card</string>
+    <string name="card_body">MaterialCardView with the latest Material 3 shape, colour and elevation tokens.</string>
+    <string name="filled_button">Filled button</string>
+    <string name="tonal_button">Tonal button</string>
+    <string name="outlined_button">Outlined</string>
+    <string name="text_field_hint">Material text field</string>
+    <string name="switch_label">Material switch</string>
+    <string name="chips_label">Assist chips</string>
+    <string name="chip_one">Compose</string>
+    <string name="chip_two">Views</string>
+    <string name="chip_three">Kotlin</string>
+    <string name="fab_label">Create</string>
+    <string name="snackbar_message">Material 3 Snackbar from the latest library</string>
+    <string name="action_undo">Undo</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_gallery">Gallery</string>
+    <string name="nav_settings">Settings</string>
+</resources>

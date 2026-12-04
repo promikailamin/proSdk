@@ -71,6 +71,29 @@ See `examples/README.md` for more, including the local Maven repo layout, a
 multi-module project and AAR/JNI handling. `ClockTapM3/` is a Material 3 sample
 that documents known current limitations of the minimal toolchain.
 
+## Material 3 projects
+
+Two Material 3 projects are included:
+
+* `ProSdkMaterial3/` - a Material 3 (Material You) app built end-to-end with
+  the proSdk native toolchain. It uses platform views plus code-defined
+  `GradientDrawable` surfaces so no external AAR resource processing is needed.
+  ```sh
+  cd ProSdkMaterial3
+  ANDROID_TOOLS_DIR=$HOME/android-sdk/tools/latest \
+  ANDROID_JAR=$HOME/platforms/android-35/android.jar gradle assembleDebug
+  ```
+* `Material3Showcase/` - a full Material 3 showcase using the latest stable
+  `com.google.android.material:material` library, built with the official
+  Android Gradle Plugin.
+  ```sh
+  cd Material3Showcase
+  gradle assembleDebug
+  ```
+
+`.github/workflows/build.yml` builds and tests the proSdk tools, then builds
+both APKs and uploads them as workflow artifacts.
+
 See `CHANGES.md` for the latest toolchain changes.
 
 ## Automation

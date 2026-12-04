@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">proSdk Material 3</string>
+    <string name="hero_title">Material You</string>
+    <string name="hero_subtitle">A Material 3 experience rendered with the compact proSdk toolchain.</string>
+    <string name="card_title">Dynamic colour</string>
+    <string name="card_body">Material 3 pairs expressive shapes with a tonal colour system. These surfaces use the same M3 baseline palette.</string>
+    <string name="chips_title">Assist chips</string>
+    <string name="chip_material">Material</string>
+    <string name="chip_you">You</string>
+    <string name="chip_3">M3</string>
+    <string name="button_filled">Filled button</string>
+    <string name="button_tonal">Tonal button</string>
+    <string name="button_outlined">Outlined button</string>
+    <string name="switch_label">Enable expressive motion</string>
+    <string name="progress_label">Progress</string>
+    <string name="fab_label">+</string>
+    <string name="footer_text">Built by proSdk</string>
+    <string name="toast_filled">Filled button pressed</string>
+    <string name="toast_tonal">Tonal button pressed</string>
+    <string name="toast_outlined">Outlined button pressed</string>
+    <string name="toast_fab">Extended FAB pressed</string>
+    <string name="toast_switch_on">Expressive motion on</string>
+    <string name="toast_switch_off">Expressive motion off</string>
+</resources>

@@ -1,0 +1,20 @@
+// Material 3 style showcase that is built entirely by the proSdk toolchain.
+// It follows the Material 3 (Material You) colour, shape and typography tokens
+// using only platform views so it stays within the compact proSdk aapt2/d8
+// feature set (no external AARs required).
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.prosdk.material3'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.example.prosdk.material3"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+}

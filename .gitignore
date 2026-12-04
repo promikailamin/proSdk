@@ -11,6 +11,11 @@ out/
 # Test artifacts
 tests/out/
 
+# Gradle
+.gradle/
+local.properties
+opencode-output.log
+
 # Editor / OS
 .DS_Store
 *.swp

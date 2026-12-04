@@ -1,0 +1,6 @@
+// Material 3 showcase built with the Google Android Gradle Plugin.
+// This module uses the latest stable Material Components for Android library
+// and is the reference "full Material 3" application in this repository.
+plugins {
+    id 'com.android.application' version '9.5.3' apply false
+}

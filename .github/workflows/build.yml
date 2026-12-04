@@ -1,0 +1,109 @@
+name: Build everything
+
+on:
+  push:
+    branches: [main, test]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prosdk-toolchain:
+    name: proSdk toolchain + ProSdk Material 3 APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y zlib1g-dev libssl-dev
+
+      - name: Build proSdk tools from source
+        run: make -j"$(nproc)"
+
+      - name: Run proSdk tool tests
+        run: make test
+
+      - name: Install proSdk toolchain
+        run: sh install.sh "$RUNNER_TEMP/prosdk-tools"
+
+      - name: Build ProSdk Material 3 APK with proSdk
+        working-directory: ProSdkMaterial3
+        env:
+          ANDROID_TOOLS_DIR: ${{ runner.temp }}/prosdk-tools
+        run: |
+          export ANDROID_JAR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/platforms/android-35/android.jar"
+          "$RUNNER_TEMP/prosdk-tools/gradle" assembleDebug
+          "$RUNNER_TEMP/prosdk-tools/gradle" assembleRelease
+
+      - name: Verify proSdk APKs
+        env:
+          ANDROID_TOOLS_DIR: ${{ runner.temp }}/prosdk-tools
+        run: |
+          APK=ProSdkMaterial3/app/build/outputs/apk/debug/app-debug.apk
+          "$RUNNER_TEMP/prosdk-tools/aapt2" dump badging "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Upload proSdk Material 3 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: prosdk-material3-apk
+          path: |
+            ProSdkMaterial3/app/build/outputs/apk/debug/app-debug.apk
+            ProSdkMaterial3/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+  material3-showcase:
+    name: Full Material 3 showcase APK (latest Material Components)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Material 3 showcase
+        working-directory: Material3Showcase
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify Material 3 APK
+        run: |
+          APK=Material3Showcase/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt2" dump badging "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Upload Material 3 showcase APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: material3-showcase-apk
+          path: Material3Showcase/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
