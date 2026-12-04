@@ -2,22 +2,26 @@ package com.example.clocktapm3;
 
 import android.os.Handler;
 import android.widget.TextView;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 public class ClockTicker implements Runnable {
-    private TextView target;
-    private Handler handler;
-    private SimpleDateFormat format;
+    private final TextView text;
+    private final Handler handler;
 
-    public ClockTicker(TextView target, Handler handler) {
-        this.target = target;
+    public ClockTicker(TextView text, Handler handler) {
+        this.text = text;
         this.handler = handler;
-        this.format = new SimpleDateFormat("HH:mm:ss");
     }
 
     public void run() {
-        target.setText(format.format(new Date()));
-        handler.postDelayed(this, 1000L);
+        long now = System.currentTimeMillis();
+        long totalSec = now / 1000;
+        int sec = (int) (totalSec % 60);
+        int min = (int) ((totalSec / 60) % 60);
+        int hour = (int) ((totalSec / 3600) % 24);
+        String hh = hour < 10 ? "0" + hour : String.valueOf(hour);
+        String mm = min < 10 ? "0" + min : String.valueOf(min);
+        String ss = sec < 10 ? "0" + sec : String.valueOf(sec);
+        text.setText(hh + ":" + mm + ":" + ss);
+        handler.postDelayed(this, 1000);
     }
 }

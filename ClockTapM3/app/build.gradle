@@ -4,18 +4,20 @@ plugins {
 
 android {
     namespace 'com.example.clocktapm3'
-    compileSdk 35
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.example.clocktapm3"
         minSdk 24
-        targetSdk 35
+        targetSdk 37
         versionCode 1
         versionName "1.0"
     }
+
+    // Self-contained: no external library dependencies. The app uses only the
+    // Android framework (android.jar) plus Material 3-inspired resources.
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.0'
-    implementation 'com.google.android.material:material:1.12.0'
+    // No external dependencies (builds offline with the proSdk minimal toolchain).
 }

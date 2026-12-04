@@ -69,7 +69,8 @@ gradle dependencies
 
 See `examples/README.md` for more, including the local Maven repo layout, a
 multi-module project and AAR/JNI handling. `ClockTapM3/` is a Material 3 sample
-that documents known current limitations of the minimal toolchain.
+that builds with the minimal toolchain, targets Android API 37 and includes
+unit tests (see `ClockTapM3/README.md`).
 
 See `CHANGES.md` for the latest toolchain changes.
 

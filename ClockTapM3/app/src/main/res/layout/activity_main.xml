@@ -4,42 +4,60 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
+    android:background="@color/m3_surface"
     android:padding="24dp">
 
-    <com.google.android.material.card.MaterialCardView
+    <!-- Material 3 styled card surface. -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="20dp"
+        android:background="@color/m3_primary_container">
 
-        <com.google.android.material.textview.MaterialTextView
+        <TextView
             android:id="@+id/clock_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:padding="24dp"
+            android:padding="12dp"
             android:text="@string/clock_placeholder"
-            android:textSize="48sp" />
-    </com.google.android.material.card.MaterialCardView>
+            android:textSize="40sp"
+            android:textColor="@color/m3_on_primary_container"
+            android:textStyle="bold" />
 
-    <com.google.android.material.textview.MaterialTextView
+    </LinearLayout>
+
+    <TextView
         android:id="@+id/count_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
         android:text="@string/taps_zero"
-        android:textSize="28sp" />
+        android:textSize="28sp"
+        android:textColor="@color/m3_on_surface"
+        android:textStyle="bold" />
 
-    <com.google.android.material.button.MaterialButton
+    <Button
         android:id="@+id/tap_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:text="@string/tap" />
+        android:text="@string/tap"
+        android:textColor="@color/m3_on_primary"
+        android:background="@color/m3_primary"
+        android:padding="24dp"
+        android:contentDescription="@string/desc_tap_button" />
 
-    <com.google.android.material.button.MaterialButton
+    <Button
         android:id="@+id/reset_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="@string/reset" />
+        android:text="@string/reset"
+        android:textColor="@color/m3_on_surface"
+        android:background="@color/m3_outline"
+        android:padding="12dp 24dp"
+        android:contentDescription="@string/desc_reset_button" />
 
 </LinearLayout>

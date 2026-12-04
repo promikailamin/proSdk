@@ -1,13 +1,14 @@
 package com.example.clocktapm3;
 
+import android.app.Activity;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
-import androidx.appcompat.app.AppCompatActivity;
-import com.google.android.material.button.MaterialButton;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
     private TextView clockText;
     private TextView countText;
     private Handler handler;
@@ -20,14 +21,24 @@ public class MainActivity extends AppCompatActivity {
 
         clockText = (TextView) findViewById(R.id.clock_text);
         countText = (TextView) findViewById(R.id.count_text);
-        MaterialButton tapButton = (MaterialButton) findViewById(R.id.tap_button);
-        MaterialButton resetButton = (MaterialButton) findViewById(R.id.reset_button);
+        Button tapButton = (Button) findViewById(R.id.tap_button);
+        Button resetButton = (Button) findViewById(R.id.reset_button);
 
         handler = new Handler(Looper.getMainLooper());
         ticker = new ClockTicker(clockText, handler);
 
-        tapButton.setOnClickListener(new ButtonListener(this, 1));
-        resetButton.setOnClickListener(new ButtonListener(this, 0));
+        tapButton.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                onTap();
+            }
+        });
+        resetButton.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                onReset();
+            }
+        });
+
+        showCount();
     }
 
     protected void onResume() {
