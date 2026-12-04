@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 theme for Clock Tap M3. Colors are applied directly in
+         layouts via @color/*, and this theme declares the Material 3 intent. -->
+    <style name="Theme.ClockTapM3" parent="Theme.ClockTapM3.Base">
+        <item name="colorPrimary">@color/m3_primary</item>
+        <item name="colorOnPrimary">@color/m3_on_primary</item>
+        <item name="colorSurface">@color/m3_surface</item>
+        <item name="colorOnSurface">@color/m3_on_surface</item>
+    </style>
+
+    <style name="Theme.ClockTapM3.Base">
+        <item name="android:windowBackground">@color/m3_surface</item>
+    </style>
+</resources>
