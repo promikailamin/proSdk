@@ -17,8 +17,9 @@ dex, package, align and sign APKs without the full Android Studio toolchain.
 | `apksigner` | APK signing (v2) |
 | `gradle` | Tiny Gradle-compatible build driver |
 
-Prebuilt `x86_64` and `arm64` binaries are included. Everything can also be
-rebuilt from source with a C compiler.
+The prebuilt binaries in this repository target Android `arm64` (Termux/device
+use). On other systems, build the tools for the host first with `make`; the
+same C sources build on Linux, macOS and Android.
 
 ## Install
 
