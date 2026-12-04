@@ -1,0 +1,3 @@
+rootProject.name = "StdTest"
+include ':app'
+include ':greeter'

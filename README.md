@@ -1,0 +1,72 @@
+# proSdk
+
+`proSdk` is a small, self-contained Android SDK/toolchain for building Android apps
+the fastest way. It ships compact C implementations of the usual Android build
+tools plus a lightweight Gradle-compatible build driver, so you can compile,
+dex, package, align and sign APKs without the full Android Studio toolchain.
+
+## Included tools
+
+| Tool | Description |
+|------|-------------|
+| `javac` | Minimal Java compiler (subset of the Java language) |
+| `kotlinc` | Minimal Kotlin compiler |
+| `d8` | DEX compiler with multi-dex support |
+| `aapt2` | Resource compiler / linker (`resources.arsc`, `R.java`) |
+| `zipaligner` | APK zip alignment |
+| `apksigner` | APK signing (v2) |
+| `gradle` | Tiny Gradle-compatible build driver |
+
+Prebuilt `x86_64` and `arm64` binaries are included. Everything can also be
+rebuilt from source with a C compiler.
+
+## Install
+
+```sh
+sh install.sh
+```
+
+This installs the six tools into `$HOME/android-sdk/tools/latest`, copies the
+default `keystore.jks` next to it, and puts a `gradle` launcher in the current
+directory.
+
+You can choose a custom destination:
+
+```sh
+sh install.sh /path/to/android-sdk/tools/latest
+```
+
+Building apps also requires an Android platform `android.jar`, for example
+`$HOME/platforms/android-35/android.jar`.
+
+## Build from source
+
+```sh
+make          # build + install for the host architecture
+make arm64    # cross-compile the arm64 binaries
+make test     # run the javac, d8 and aapt2 test suites
+make clean
+```
+
+Cross-compiling arm64 needs `aarch64-linux-gnu-gcc`; `apksigner` also needs
+zlib and OpenSSL headers.
+
+## Usage
+
+```sh
+cd examples/MultiModule
+GRADLE_REPOS=$PWD/../m2repo gradle assembleDebug --offline
+gradle dependencies
+```
+
+See `examples/README.md` for more, including the local Maven repo layout, a
+multi-module project and AAR/JNI handling. `ClockTapM3/` is a Material 3 sample
+that documents known current limitations of the minimal toolchain.
+
+See `CHANGES.md` for the latest toolchain changes.
+
+## Automation
+
+`.github/workflows/opencode.yml` runs the OpenCode agent when an issue is
+opened. It authenticates with the repository `PAT_TOKEN` secret, so make sure
+that secret is configured for this repository.

@@ -1,0 +1,18 @@
+# Build output
+build/
+gen/
+out/
+*.o
+*.class
+*.apk
+*.aab
+*.dex
+
+# Test artifacts
+tests/out/
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
