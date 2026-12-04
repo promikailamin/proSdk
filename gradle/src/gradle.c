@@ -611,7 +611,7 @@ int main(int argc, char **argv) {
     printf("> Task :dexBuilder%s\n", Variant);
     LOG_INFO("  Translating %d .class file(s) + %d library jar(s) to Dalvik bytecode (minApi=%s)\n", ncls, g_ndex, min_sdk);
     char *d_args[MAXJARS + 12]; int nd = 0;
-    d_args[nd++] = d8; d_args[nd++] = "--release"; d_args[nd++] = "--min-api"; d_args[nd++] = (char *)min_sdk;
+    d_args[nd++] = d8; d_args[nd++] = strcmp(variant, "debug") == 0 ? "--debug" : "--release"; d_args[nd++] = "--min-api"; d_args[nd++] = (char *)min_sdk;
     if (g_ndex > 0 || ncls > 500) d_args[nd++] = "--multi-dex";
     d_args[nd++] = "--output"; d_args[nd++] = "build/classes.jar"; d_args[nd++] = "build/classes";
     for (int i = 0; i < g_ndex && nd < MAXJARS + 10; i++) d_args[nd++] = g_dex_jars[i];
@@ -703,6 +703,7 @@ int main(int argc, char **argv) {
         LOG_INFO("  apksigner.jar not found; using native apksigner: %s\n", apksigner_bin);
         char *s_args[] = {
             apksigner_bin, "sign", "--ks", ks_path, "--ks-pass", (char *)cli_ks_pass,
+            "--ks-key-alias", (char *)cli_ks_alias, "--key-pass", (char *)cli_key_pass,
             "--out", out_apk, "build/aligned.apk", NULL
         };
         if (run_cmd(s_args, false) != 0) { fprintf(stderr, "FAILURE: Task :packageRelease failed.\n"); return 1; }

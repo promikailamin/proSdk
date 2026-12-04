@@ -388,13 +388,17 @@ static int cmd_sign(int argc, char **argv) {
         SBuf v2_val; sb_init(&v2_val);
         sb_lp32(&v2_val, signers.data, (uint32_t)signers.len);
 
-        /* APK Signing Block */
-        uint64_t pair_sz = 8 + 4 + (uint64_t)v2_val.len; /* size field + id + value */
-        uint64_t blk_sz_val = 8 + pair_sz + 8 + 16; /* first size + pair + second size + magic */
+        /* APK Signing Block: each entry is 8-byte aligned; pair_sz includes the
+         * 8-byte size field itself, 4-byte ID, value, and padding to 8-byte boundary. */
+        uint64_t entry_content_sz = 4 + (uint64_t)v2_val.len; /* ID + value */
+        uint64_t pad = (8 - (entry_content_sz % 8)) % 8;
+        uint64_t pair_sz = 8 + entry_content_sz + pad;
+        uint64_t blk_sz_val = 8 + pair_sz + 8 + 16;
         sb_u8(&sig_block, blk_sz_val);
         sb_u8(&sig_block, pair_sz);
-        sb_u4(&sig_block, 0x7109871aU); /* APK Signature Scheme v2 ID */
+        sb_u4(&sig_block, 0x7109871aU);
         sb_bytes(&sig_block, v2_val.data, v2_val.len);
+        for (uint64_t p = 0; p < pad; p++) sb_u1(&sig_block, 0);
         sb_u8(&sig_block, blk_sz_val);
         sb_bytes(&sig_block, "APK Sig Block 42", 16);
         free(v2_val.data);
