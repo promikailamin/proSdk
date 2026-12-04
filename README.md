@@ -101,3 +101,12 @@ See `CHANGES.md` for the latest toolchain changes.
 `.github/workflows/opencode.yml` runs the OpenCode agent when an issue is
 opened. It authenticates with the repository `PAT_TOKEN` secret, so make sure
 that secret is configured for this repository.
+
+`.github/workflows/build.yml` builds the proSdk tools from source, runs the
+toolchain tests, then builds both Material 3 apps with the proSdk `gradle`
+driver (`aapt2`, `javac`, `d8`, `zipaligner`, `apksigner`). It does not use the
+Android Gradle Plugin, `setup-java` or `setup-android`; only a compile-time
+platform `android.jar` is taken from the runner. The full Material 3 showcase
+uses Material Components 1.14.0 and AppCompat 1.8.0 with `targetSdk 37`. The
+workflow verifies Material 3 classes/resources and APK signatures, uploads the
+APKs, and creates a GitHub release on pushes to `main` or `test`.

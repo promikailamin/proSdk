@@ -18,7 +18,7 @@ Build the proSdk tools first (or install them with `sh install.sh`):
 ```sh
 cd ProSdkMaterial3
 ANDROID_TOOLS_DIR=$HOME/android-sdk/tools/latest \
-ANDROID_JAR=$HOME/platforms/android-35/android.jar \
+ANDROID_JAR=$HOME/platforms/android-37/android.jar \
 gradle assembleDebug
 ```
 

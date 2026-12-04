@@ -301,5 +301,31 @@ public class FeaturesTest {
 EOF
 run_case "NestedAnonLambdaMethodRef" "FeaturesTest" "123:DEEP:33|Hi Bob!10:40|42:5:22:Yo Al:Cast:X:SUP:ok:a|17:PRE:hi:5:abc!:3" "$OUT/FeaturesTest.java"
 
+# 8. Inherited static fields and lambdas passed to inherited setter methods
+cat > "$OUT/InheritedMembers.java" << 'EOF'
+interface IntListener {
+    void onValue(int value);
+}
+
+class ParentBase {
+    static int SHARED = 7;
+    private IntListener listener;
+    void setListener(IntListener l) { listener = l; }
+    void fire(int value) { listener.onValue(value); }
+}
+
+class ChildDerived extends ParentBase {
+}
+
+public class InheritedMembers {
+    public static void main(String[] args) {
+        ChildDerived c = new ChildDerived();
+        c.setListener(value -> System.out.println("value=" + (ChildDerived.SHARED + value)));
+        c.fire(5);
+    }
+}
+EOF
+run_case "InheritedStaticFieldAndSetterLambda" "InheritedMembers" "value=12" "$OUT/InheritedMembers.java"
+
 echo "Passed: $pass, Failed: $fail"
 [ "$fail" -eq 0 ]

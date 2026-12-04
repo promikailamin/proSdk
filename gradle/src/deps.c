@@ -1237,6 +1237,7 @@ static bool merge_manifests(const char *app_manifest, const char *out_path, char
                 char frag[1024]; size_t fl = (size_t)(e - p);
                 if (fl >= sizeof(frag)) { p = e; continue; }
                 memcpy(frag, p, fl); frag[fl] = '\0';
+                str_replace_one(frag, sizeof(frag), "${applicationId}", app_pkg);
                 char nm[300] = "";
                 const char *np = strstr(frag, "android:name=\"");
                 if (np) { np += 14; const char *q = strchr(np, '"'); if (q && (size_t)(q - np) < sizeof(nm)) { memcpy(nm, np, (size_t)(q - np)); nm[q - np] = '\0'; } }

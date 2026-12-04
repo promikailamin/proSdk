@@ -1072,29 +1072,37 @@ static void pop_scope(Codegen *g) {
 }
 
 static FieldDecl *find_field(Codegen *g, const char *cls_name, const char *fname, Type **out_ty, bool *out_static) {
-    ClassDecl *cd = find_class_decl(g, cls_name, NULL);
-    if (cd) {
-        for (int i = 0; i < cd->nfields; i++) {
-            if (strcmp(cd->fields[i].name, fname) == 0) {
-                if (out_ty) *out_ty = resolve_type(g, cd->fields[i].ty);
-                if (out_static) *out_static = cd->fields[i].is_static;
-                return &cd->fields[i];
+    const char *cur = cls_name;
+    for (int depth = 0; depth < 32 && cur && cur[0]; depth++) {
+        ClassDecl *cd = find_class_decl(g, cur, NULL);
+        if (cd) {
+            for (int i = 0; i < cd->nfields; i++) {
+                if (strcmp(cd->fields[i].name, fname) == 0) {
+                    if (out_ty) *out_ty = resolve_type(g, cd->fields[i].ty);
+                    if (out_static) *out_static = cd->fields[i].is_static;
+                    return &cd->fields[i];
+                }
             }
+            cur = cd->super_name ? resolve_class_name(g, cd->super_name) : NULL;
+            continue;
         }
-    }
-    ExtClass *ec = load_ext_class(cls_name);
-    if (ec) {
-        for (int i = 0; i < ec->nfields; i++) {
-            if (strcmp(ec->fields[i].name, fname) == 0) {
-                const char *dp = ec->fields[i].desc;
-                if (out_ty) *out_ty = parse_desc_type(&dp);
-                if (out_static) *out_static = ec->fields[i].is_static;
-                static FieldDecl dummy;
-                dummy.name = ec->fields[i].name;
-                dummy.is_static = ec->fields[i].is_static;
-                return &dummy;
+        ExtClass *ec = load_ext_class(cur);
+        if (ec) {
+            for (int i = 0; i < ec->nfields; i++) {
+                if (strcmp(ec->fields[i].name, fname) == 0) {
+                    const char *dp = ec->fields[i].desc;
+                    if (out_ty) *out_ty = parse_desc_type(&dp);
+                    if (out_static) *out_static = ec->fields[i].is_static;
+                    static FieldDecl dummy;
+                    dummy.name = ec->fields[i].name;
+                    dummy.is_static = ec->fields[i].is_static;
+                    return &dummy;
+                }
             }
+            cur = ec->super_name;
+            continue;
         }
+        break;
     }
     return NULL;
 }
@@ -3041,17 +3049,22 @@ static Type *emit_expr_typed(Codegen *g, Expr *e, bool need_val, Type *target_ty
             }
             if (has_poly_arg) {
                 /* Find candidate method with matching arity to provide target types */
-                ClassDecl *tcd = find_class_decl(g, target_cls, NULL);
-                if (tcd) {
-                    for (int mi = 0; mi < tcd->nmethods; mi++) {
-                        if (strcmp(tcd->methods[mi].name, mname) == 0 && tcd->methods[mi].nparams == nargs) {
-                            for (int k = 0; k < nargs && k < 32; k++) cand_ptys[k] = resolve_type(g, tcd->methods[mi].params[k].ty);
-                            break;
+                bool found_cand = false;
+                const char *cur = target_cls;
+                for (int depth = 0; depth < 32 && cur && cur[0] && !found_cand; depth++) {
+                    ClassDecl *tcd = find_class_decl(g, cur, NULL);
+                    if (tcd) {
+                        for (int mi = 0; mi < tcd->nmethods; mi++) {
+                            if (strcmp(tcd->methods[mi].name, mname) == 0 && tcd->methods[mi].nparams == nargs) {
+                                for (int k = 0; k < nargs && k < 32; k++) cand_ptys[k] = resolve_type(g, tcd->methods[mi].params[k].ty);
+                                found_cand = true;
+                                break;
+                            }
                         }
+                        cur = tcd->super_name ? resolve_class_name(g, tcd->super_name) : NULL;
+                        continue;
                     }
-                } else {
-                    ExtClass *tec = load_ext_class(target_cls);
-                    bool found_cand = false;
+                    ExtClass *tec = load_ext_class(cur);
                     if (tec) {
                         for (int mi = 0; mi < tec->nmethods; mi++) {
                             if (strcmp(tec->methods[mi].name, mname) == 0) {
@@ -3064,16 +3077,19 @@ static Type *emit_expr_typed(Codegen *g, Expr *e, bool need_val, Type *target_ty
                                 }
                             }
                         }
+                        cur = tec->super_name;
+                        continue;
                     }
-                    if (!found_cand) {
-                        for (int mi = 0; JDK_METHODS[mi].cls; mi++) {
-                            if (strcmp(JDK_METHODS[mi].cls, target_cls) == 0 && strcmp(JDK_METHODS[mi].name, mname) == 0) {
-                                Type *tmp_p[32];
-                                int np = desc_param_types(JDK_METHODS[mi].desc, tmp_p, 32);
-                                if (np == nargs) {
-                                    for (int k = 0; k < nargs && k < 32; k++) cand_ptys[k] = tmp_p[k];
-                                    break;
-                                }
+                    break;
+                }
+                if (!found_cand) {
+                    for (int mi = 0; JDK_METHODS[mi].cls; mi++) {
+                        if (strcmp(JDK_METHODS[mi].cls, target_cls) == 0 && strcmp(JDK_METHODS[mi].name, mname) == 0) {
+                            Type *tmp_p[32];
+                            int np = desc_param_types(JDK_METHODS[mi].desc, tmp_p, 32);
+                            if (np == nargs) {
+                                for (int k = 0; k < nargs && k < 32; k++) cand_ptys[k] = tmp_p[k];
+                                break;
                             }
                         }
                     }

@@ -34,7 +34,7 @@ public class MainActivity extends AppCompatActivity {
                         .setAction(R.string.action_undo, new View.OnClickListener() {
                             @Override
                             public void onClick(View v) {
-                                Toast.makeText(MainActivity.this,
+                                Toast.makeText(v.getContext(),
                                         "Material 3 action restored", Toast.LENGTH_SHORT).show();
                             }
                         })
