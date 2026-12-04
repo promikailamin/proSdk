@@ -1,0 +1,163 @@
+name: Android Test
+
+on:
+  push:
+    branches: [ main, test ]
+  pull_request:
+    branches: [ main, test ]
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: 'URL to an APK to install and test (optional)'
+        required: false
+        default: ''
+
+env:
+  ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
+  ANDROID_HOME: ${{ github.workspace }}/android-sdk
+  EMULATOR_AVD_NAME: test_emulator
+  EMULATOR_API_LEVEL: 34
+  EMULATOR_DEVICE: pixel_6
+
+jobs:
+  android-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: 17
+
+      - name: Install Android SDK command-line tools
+        run: |
+          mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+          cd "$ANDROID_SDK_ROOT/cmdline-tools"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip
+          mv cmdline-tools latest
+          rm -f cmdline-tools.zip
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$ANDROID_SDK_ROOT/platform-tools" >> $GITHUB_PATH
+          echo "$ANDROID_SDK_ROOT/emulator" >> $GITHUB_PATH
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "emulator" "platforms;android-${EMULATOR_API_LEVEL}" "system-images;android-${EMULATOR_API_LEVEL};google_apis;x86_64"
+
+      - name: Create AVD emulator
+        run: |
+          echo "no" | avdmanager create avd \
+            --name "$EMULATOR_AVD_NAME" \
+            --package "system-images;android-${EMULATOR_API_LEVEL};google_apis;x86_64" \
+            --device "$EMULATOR_DEVICE" \
+            --tag google_apis \
+            --abi x86_64
+
+      - name: Start emulator
+        run: |
+          emulator -avd "$EMULATOR_AVD_NAME" -no-snapshot -no-window -gpu swiftshader_indirect -accel off &
+          echo "emulator_started=true" >> $GITHUB_ENV
+
+      - name: Wait for emulator to boot
+        run: |
+          for i in $(seq 1 120); do
+            if adb wait-for-device shell getprop sys.boot_completed 2>/dev/null | grep -q "1"; then
+              echo "Emulator booted successfully"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Emulator failed to boot within 10 minutes" >&2
+          exit 1
+
+      - name: Find APK to test
+        id: find_apk
+        run: |
+          APK_PATH=""
+          if [ -n "${{ github.event.inputs.apk_url }}" ]; then
+            APK_PATH="${{ github.workspace }}/test.apk"
+            curl -sL -o "$APK_PATH" "${{ github.event.inputs.apk_url }}"
+          fi
+          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+            for pattern in "**/*.apk" "**/*.aab"; do
+              while IFS= read -r f; do
+                APK_PATH="$f"
+                break 2
+              done < <(find . -name "$pattern" -not -path "./.git/*" 2>/dev/null)
+            done
+          fi
+          if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
+            echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+            echo "Found APK: $APK_PATH"
+          else
+            echo "apk_path=" >> $GITHUB_OUTPUT
+            echo "No APK found to test"
+          fi
+
+      - name: Install APK
+        if: steps.find_apk.outputs.apk_path != ''
+        run: |
+          adb install -r -t "${{ steps.find_apk.outputs.apk_path }}"
+
+      - name: Launch app and run monkey test
+        if: steps.find_apk.outputs.apk_path != ''
+        run: |
+          PACKAGE_NAME=$(aapt dump badging "${{ steps.find_apk.outputs.apk_path }}" 2>/dev/null | grep "package: name=" | head -1 | sed "s/.*name='\([^']*\)'.*/\1/")
+          if [ -n "$PACKAGE_NAME" ]; then
+            echo "package_name=$PACKAGE_NAME" >> $GITHUB_ENV
+            adb shell monkey -p "$PACKAGE_NAME" -v 500 2>&1 | tee monkey_output.txt || true
+          else
+            echo "Could not determine package name, skipping monkey test"
+          fi
+
+      - name: Take screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          for i in 1 2 3; do
+            adb shell screencap -p /sdcard/screenshot_$i.png
+            adb pull /sdcard/screenshot_$i.png screenshots/screenshot_$i.png
+          done
+
+      - name: Capture logcat
+        if: always()
+        run: |
+          adb logcat -d > logcat.txt 2>&1 || true
+          adb bugreport > bugreport.zip 2>&1 || true
+
+      - name: Check for crashes in logcat
+        if: always()
+        run: |
+          if [ -f logcat.txt ]; then
+            if grep -qi "FATAL EXCEPTION\|Application crashed\|Process:.*has crashed" logcat.txt; then
+              echo "Crash detected in logcat"
+              exit 1
+            else
+              echo "No crashes detected in logcat"
+            fi
+          fi
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-artifacts
+          path: |
+            screenshots/
+            logcat.txt
+            bugreport.zip
+            monkey_output.txt
+
+      - name: Stop emulator
+        if: always()
+        run: |
+          adb emu kill 2>/dev/null || true
