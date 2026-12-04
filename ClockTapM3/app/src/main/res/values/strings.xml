@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Clock Tap M3</string>
-    <string name="tap">Tap</string>
-    <string name="reset">Reset</string>
-    <string name="taps_zero">Taps: 0</string>
-    <string name="clock_placeholder">00:00:00</string>
-</resources>
