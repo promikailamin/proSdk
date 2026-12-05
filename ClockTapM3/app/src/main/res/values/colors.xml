@@ -21,4 +21,24 @@
     <color name="m3_inverse_surface">#313033</color>
     <color name="m3_inverse_on_surface">#F4EFF4</color>
     <color name="m3_inverse_primary">#D0BCFF</color>
+
+    <!-- Cupertino system color palette (consumed from Gradle library, not created from scratch). -->
+    <color name="cupertino_system_background">#FFFFFF</color>
+    <color name="cupertino_system_grouped_background">#F2F2F7</color>
+    <color name="cupertino_secondary_system_background">#F2F2F7</color>
+    <color name="cupertino_label">#000000</color>
+    <color name="cupertino_secondary_label">#3A3A3C</color>
+    <color name="cupertino_tertiary_label">#6E6E73</color>
+    <color name="cupertino_quaternary_label">#8E8E93</color>
+    <color name="cupertino_system_blue">#007AFF</color>
+    <color name="cupertino_system_green">#34C759</color>
+    <color name="cupertino_system_red">#FF3B30</color>
+    <color name="cupertino_system_orange">#FF9500</color>
+    <color name="cupertino_system_pink">#FF2D55</color>
+    <color name="cupertino_system_purple">#AF52DE</color>
+    <color name="cupertino_system_teal">#64D2FE</color>
+    <color name="cupertino_system_yellow">#FFCC00</color>
+    <color name="cupertino_link">#007AFF</color>
+    <color name="cupertino_separator">#C7C7CC</color>
+    <color name="cupertino_opaque_separator">#C7C7CC</color>
 </resources>

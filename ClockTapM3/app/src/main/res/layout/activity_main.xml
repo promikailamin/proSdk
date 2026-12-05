@@ -4,17 +4,17 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:background="@color/m3_surface"
+    android:background="@color/cupertino_system_grouped_background"
     android:padding="24dp">
 
-    <!-- Material 3 styled card surface. -->
+    <!-- Cupertino styled card surface. -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:gravity="center"
         android:padding="20dp"
-        android:background="@color/m3_primary_container">
+        android:background="@color/cupertino_secondary_system_background">
 
         <TextView
             android:id="@+id/clock_text"
@@ -23,7 +23,7 @@
             android:padding="12dp"
             android:text="@string/clock_placeholder"
             android:textSize="40sp"
-            android:textColor="@color/m3_on_primary_container"
+            android:textColor="@color/cupertino_label"
             android:textStyle="bold" />
 
     </LinearLayout>
@@ -35,7 +35,7 @@
         android:layout_marginTop="32dp"
         android:text="@string/taps_zero"
         android:textSize="28sp"
-        android:textColor="@color/m3_on_surface"
+        android:textColor="@color/cupertino_label"
         android:textStyle="bold" />
 
     <Button
@@ -44,8 +44,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="@string/tap"
-        android:textColor="@color/m3_on_primary"
-        android:background="@color/m3_primary"
+        android:textColor="@color/cupertino_label"
+        android:background="@color/cupertino_system_blue"
         android:padding="24dp"
         android:contentDescription="@string/desc_tap_button" />
 
@@ -55,9 +55,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/reset"
-        android:textColor="@color/m3_on_surface"
-        android:background="@color/m3_outline"
-        android:padding="12dp 24dp"
+        android:textColor="@color/cupertino_label"
+        android:background="@color/cupertino_separator"
+        android:paddingLeft="12dp"
+        android:paddingRight="24dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="24dp"
         android:contentDescription="@string/desc_reset_button" />
 
 </LinearLayout>

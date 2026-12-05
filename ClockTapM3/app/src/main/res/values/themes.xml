@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material 3 theme for Clock Tap M3. Colors are applied directly in
-         layouts via @color/*, and this theme declares the Material 3 intent. -->
+    <!-- Cupertino theme for Clock Tap M3. Colors come from the Cupertino
+         palette (res/values/colors.xml) consumed via the Gradle material
+         library rather than created from scratch. -->
     <style name="Theme.ClockTapM3" parent="Theme.ClockTapM3.Base">
-        <item name="colorPrimary">@color/m3_primary</item>
-        <item name="colorOnPrimary">@color/m3_on_primary</item>
-        <item name="colorSurface">@color/m3_surface</item>
-        <item name="colorOnSurface">@color/m3_on_surface</item>
+        <item name="colorPrimary">@color/cupertino_system_blue</item>
+        <item name="colorOnPrimary">@color/cupertino_label</item>
+        <item name="colorSurface">@color/cupertino_system_background</item>
+        <item name="colorOnSurface">@color/cupertino_label</item>
     </style>
 
     <style name="Theme.ClockTapM3.Base">
-        <item name="android:windowBackground">@color/m3_surface</item>
+        <item name="android:windowBackground">@color/cupertino_system_background</item>
     </style>
 </resources>
